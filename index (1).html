@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You got a mail</title>
+<meta name="claude:search" content="An interactive virtual love-letter gift. Tap an envelope to open a letter, a list of ten things, photo memories and little notes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Patrick+Hand&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Dancing Script",Georgia,cursive;color:#fbead0;min-height:100vh;
+ background:repeating-linear-gradient(90deg,#ffffff08 0 2px,transparent 2px 7px),radial-gradient(circle at 50% 35%,#8b1e2b,#3d0710)}
+section{display:none;min-height:100vh;padding:32px 18px 90px;max-width:760px;margin:auto;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+section.on{display:flex;animation:in .6s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:clamp(30px,8vw,52px);font-weight:700}
+p{font-size:20px;line-height:1.9}
+button,a.song{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #f2c46d;outline-offset:4px}
+.env{position:relative;width:min(320px,85vw);aspect-ratio:3/2;background:#f1dcb4;border-radius:8px;box-shadow:0 18px 40px #0008;animation:float 3s ease-in-out infinite}
+.env:before{content:"";position:absolute;inset:0;background:#e6c995;clip-path:polygon(0 0,100% 0,50% 60%)}
+.seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8434f,#85111d);font-size:32px;line-height:68px;color:#ffd9d0;box-shadow:0 3px 8px #0007}
+@keyframes float{50%{translate:0 -8px}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(420px,100%)}
+.card{background:#f6e7c8;color:#4a0d15;border-radius:6px;padding:22px 10px;font-size:20px;box-shadow:0 8px 18px #0006;transition:.2s;rotate:-2deg}
+.card:nth-child(even){rotate:2deg}.card:hover{scale:1.05;rotate:0deg}
+.card b{display:block;font-size:40px}
+.paper{background:#f8ecd2;color:#3b0b12;padding:28px 22px;border-radius:4px;box-shadow:0 14px 30px #0007;text-align:left;width:100%}
+.paper p{white-space:pre-line}
+ol{list-style-position:inside;font-size:20px;line-height:2}
+.photos{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+figure{background:#fff;color:#3b0b12;padding:10px 10px 6px;width:165px;rotate:-4deg;box-shadow:0 8px 18px #0007;font-size:18px}
+figure:nth-child(even){rotate:4deg}
+figure div{aspect-ratio:4/5;background:#d9b8a6 center/cover;display:grid;place-items:center;font-size:42px}
+a.song{display:block;width:100%;background:#f6e7c8;color:#4a0d15;border-radius:40px;padding:14px 22px;font-size:20px;text-align:left}
+.back{background:#f6e7c8;color:#4a0d15;border-radius:30px;padding:6px 26px;font-size:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.strip{display:flex;gap:16px;overflow-x:auto;width:100%;padding:20px 6px;scroll-snap-type:x mandatory}
+.strip img{align-self:center;height:auto;max-height:62vh;max-width:min(82vw,460px);width:auto;object-fit:contain;flex:none;border-radius:4px;scroll-snap-align:center;box-shadow:0 8px 18px #0007}
+.strip img:first-child{margin-left:auto}.strip img:last-child{margin-right:auto}
+.paper,.paper p,ol{font-family:Verdana,Arial,sans-serif;font-size:17px;line-height:1.9}
+#letter .paper p,#things ol,#snips .paper p{font-family:"Patrick Hand","Comic Sans MS",Georgia,serif;font-size:22px;line-height:1.7}
+</style>
+</head>
+<body>
+<section id="lock" class="on">
+  <h1>Just for you</h1>
+  <form id="gate" style="display:grid;gap:14px;justify-items:center">
+    <input id="pw" type="password" aria-label="Password" placeholder="Password" autocomplete="off" style="font:18px Verdana,sans-serif;padding:12px 20px;border-radius:30px;border:0;text-align:center;width:min(280px,80vw)">
+    <button class="back" type="submit">Open</button>
+    <p id="err" role="alert"></p>
+  </form>
+</section>
+<section id="start">
+  <h1>You got a mail</h1>
+  <button class="env" data-go="home" aria-label="Open the envelope"><span class="seal">♥</span></button>
+  <p>Tap the envelope to open</p>
+</section>
+<section id="home">
+  <h1 id="hello"></h1>
+  <div class="menu">
+    <button class="card" data-go="letter"><b>💌</b>The letter</button>
+    <button class="card" data-go="things"><b>❤️</b>Things I love about you</button>
+    <button class="card" data-go="memories"><b>📷</b>Memories</button>
+    <button class="card" data-go="notes"><b>💭</b>Open when...</button>
+    <button class="card" data-go="signal" style="grid-column:1/-1"><b>💌</b>Send me a signal</button>
+  </div>
+</section>
+<section id="letter"><h1>For My Favourite Person</h1><div class="paper"><p id="text"></p></div><button class="back" data-go="home">Back</button></section>
+<section id="things"><h1>Things I love about you</h1><div class="paper"><ol id="list"></ol></div><button class="back" data-go="home">Back</button></section>
+<section id="memories"><div class="strip" id="photos"></div><button class="back" data-go="home">Back</button></section>
+<section id="notes"><h1>Open when...</h1><div class="menu" id="moods"></div><button class="back" data-go="home">Back</button></section>
+<section id="signal"><h1>Send me a signal</h1><p>Pick how you feel, then press Submit</p><div id="signals" style="display:grid;gap:14px;width:100%"></div><button class="back" data-go="home">Back</button></section>
+<section id="mood"><h1 id="moodTitle"></h1><div id="snips" style="display:grid;gap:14px;width:100%"></div><button class="back" data-go="notes">Back</button></section>
+<script>
+// ===== Edit here =====
+const CONFIG = {
+  password: "123520",
+  formUrl: "",  // Google Form link for the signal
+  name: "Milloww",
+  letter: `Helllooo Milloww!? I hope u’re doing well. I have so much to tell u.. but I no longer know where to begin...so THE FIRST thing I want to tell u that if u ever feel sad or upset bsc of me...let me know... just as I’ve told u. Always be honest oki? there’s nothing wrong with that...take good care of urself and stay a good person ..i  still love u, and Iill never love another man in my life,just Know it haa!.... also dont worry.. ull get through the tough BADD times like u always have, and I'll always be proud of u no matter what happens.. Idk whats wrong or why u've bcm less passionatee! and more quiet, but... as u know, everyone has their own problems and personal stress... tha's completely normal and to be expected i respect ur need for space and hope u're doing okay....If u want me to comfort u or listen to u, I will do it just as you always do for me. I love you mellowmemeem`,
+  things: ["Your kindness","The way you notice the little details","Your patience with me","Your voice, especially when you laugh","The way you really listen to me","Your silly jokes","Your tenderness","How I can be completely myself with you","The way you stand by me","Simply because you are you"],
+  photos: ["1.jpg","2.jpg","9.jpg","10.jpg","11.jpg","4.jpg","5.jpg","6.jpg","7.jpg","8.jpg"],  // image file names, e.g. "1.jpg"
+  moods: [
+    {"title": "You're sad or upset", "icon": "😔", "color": "#dbe4f3", "lines": ["Even when life feels sour like an unripe tangerine, time brings sweetness—and I am right here with you in my heart.", "I am always on your side, even when the whole world stands against you.", "Tears aren't weakness; they're just the heart's way of washing away the weight. Let it out and take your time.", "If today feels heavy, remember you've made it through far harder days—I'm proud you're still standing.", "Every day that passed was only a rehearsal; the bright days are still waiting for us."]},
+    {"title": "You're happy", "icon": "😊", "color": "#ffe3b0", "lines": ["Your smile is the spring in my life; I hope it keeps shining no matter how the seasons change.", "Hold onto this feeling inside your heart so it stays a quiet light whenever you need reassurance.", "You deserve every bit of happiness in the world, and my real joy is seeing you smile.", "Today is yours—enjoy every second like your favorite song on repeat.", "How lucky the world is for your laugh, and how lucky I am to feel that joy with you."]},
+    {"title": "You've lost your spark", "icon": "😶", "color": "#dcebd3", "lines": ["You don't have to run every day; pausing to breathe and look out at the sea like Jeju is enough for now.", "Dreams don't run away; they just rest a little until your spirit is ready to shine again.", "You don't have to be superhuman today—just existing and trying with what you have is enough.", "If the path looks blurry right now, take just one small step—I'm walking beside you in spirit with zero rush.", "Sometimes we need a quiet pause so we can hear what our heart truly wants next."]},
+    {"title": "You're fired up", "icon": "🔥", "color": "#ffd3c2", "lines": ["Reach up and try everything you've been dreaming of—and if you stumble, my support stays steady.", "The fire in your eyes right now could move mountains—I'm your biggest cheerleader!", "No one can stop you once you decide to reach it; believe in yourself as much as I believe in you.", "The world is wide and full of beauty, and you're more than ready—let's keep writing a story we're proud of.", "Pour your heart into this moment and make today unforgettable."]},
+    {"title": "You're tired", "icon": "😴", "color": "#d5ecf7", "lines": ["Let's leave the noise behind for a while and rest in the quiet shade of a tangerine tree.", "Today is done—lay everything down and rest; you gave it more than enough.", "Your mind and body deserve gentleness and rest—sleep well, and the sun will rise anew tomorrow.", "Don't carry tomorrow's worries today; tomorrow will unfold on its own—right now is yours.", "You carry so much on your own, but whenever it gets heavy, lean on my support even from afar."]},
+    {"title": "You miss me", "icon": "💕", "color": "#f8d7e0", "lines": ["If I could, I would cross oceans and mountains to be beside you in this very second.", "Distance never separates hearts that look up at the same sky and the same moon.", "Whenever you think of me, know that in that exact moment I'm thinking of you and wishing you peace.", "Having you in my life is the sweetest gift, and no matter how long time stretches, missing you only grows deeper.", "Even from miles away, your voice and warmth stay vivid inside me—I miss you so much."]}
+  ]
+};
+// =====================
+const $ = id => document.getElementById(id);
+const el = (tag, parent, text) => { const e = document.createElement(tag); if (text) e.textContent = text; parent.appendChild(e); return e; };
+$("hello").textContent = "Hello " + CONFIG.name;
+$("text").textContent = CONFIG.letter;
+CONFIG.things.forEach(t => el("li", $("list"), t));
+CONFIG.photos.forEach((src, i) => { const m = el("img", $("photos")); m.src = src; m.alt = "Memory " + (i + 1); });
+CONFIG.moods.forEach(m => {
+  const b = el("button", $("moods")); b.className = "card"; b.style.background = m.color;
+  el("b", b, m.icon); el("span", b, m.title);
+  b.onclick = () => {
+    $("moodTitle").textContent = "Open when " + m.title.replace("You", "you");
+    $("snips").textContent = "";
+    m.lines.forEach(t => { const d = el("div", $("snips")); d.className = "paper"; d.style.background = m.color; el("p", d, t); });
+    $("notes").classList.remove("on"); $("mood").classList.add("on"); scrollTo(0, 0);
+  };
+});
+const card = document.querySelector('[data-go="signal"]');
+if (!CONFIG.formUrl) card.hidden = true;
+else { const a = el("a", $("signals"), "💌 Send my signal"); a.className = "song"; a.style.textAlign = "center"; a.href = CONFIG.formUrl; a.target = "_blank"; a.rel = "noopener"; }
+$("gate").onsubmit = e => {
+  e.preventDefault();
+  if ($("pw").value.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)) !== CONFIG.password) { $("err").textContent = "Wrong password, try again"; return; }
+  $("lock").classList.remove("on"); $("start").classList.add("on");
+};
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  document.querySelector("section.on").classList.remove("on");
+  $(b.dataset.go).classList.add("on"); scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
